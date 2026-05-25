@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
+import { supabase } from '@/lib/supabase'
 import Preloader from '@/components/Preloader'
 import Nav from '@/components/Nav'
 import HeroSection from '@/components/HeroSection'
@@ -22,7 +24,29 @@ import FinalCTA from '@/components/FinalCTA'
 import Footer from '@/components/Footer'
 
 export default function Home() {
+  const router = useRouter()
+  const [sessionChecked, setSessionChecked] = useState(false)
   const [preloaderDone, setPreloaderDone] = useState(false)
+
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!session) {
+          router.replace('/login')
+          return
+        }
+      } catch {
+        // allow access if auth is not configured
+      }
+      setSessionChecked(true)
+    }
+    checkSession()
+  }, [router])
+
+  if (!sessionChecked) {
+    return <Preloader onComplete={() => {}} />
+  }
 
   return (
     <>
